@@ -1,0 +1,32 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Generated stage outputs (scripts in these folders are tracked)
+01_script/*.md
+01_script/*.json
+02_scene_prompts/*.json
+03_voiceover/*.mp3
+03_voiceover/*.json
+03_voiceover/*.txt
+04_avatar_aroll/*.mp4
+04_avatar_aroll/*.json
+05_broll/*.mp4
+05_broll/*.json
+05_broll/manual_prompts.md
+06_edit/*.mp4
+06_edit/*.srt
+07_exports/*.mp4
+*.part
+*.part.*
+
+# Music files are your own licensed tracks
+templates/music/*
+!templates/music/README.md
+
+.DS_Store

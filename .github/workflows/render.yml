@@ -1,0 +1,54 @@
+name: Render video
+
+on:
+  workflow_dispatch:
+    inputs:
+      brief:
+        description: "Path to the brief, e.g. briefs/example.md"
+        required: true
+        default: briefs/example.md
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Run pipeline
+        env:
+          BRIEF: ${{ inputs.brief }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          HEYGEN_API_KEY: ${{ secrets.HEYGEN_API_KEY }}
+          HEYGEN_AVATAR_ID: ${{ secrets.HEYGEN_AVATAR_ID }}
+          HIGGSFIELD_API_KEY: ${{ secrets.HIGGSFIELD_API_KEY }}
+        run: python run.py "$BRIEF"
+
+      - name: Upload videos
+        uses: actions/upload-artifact@v4
+        with:
+          name: exports
+          path: 07_exports/*.mp4
+          if-no-files-found: error
+
+      - name: Upload manual B-roll prompts (if Higgsfield fell back)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: manual-broll-prompts
+          path: |
+            05_broll/manual_prompts.md
+            01_script/script.md
+          if-no-files-found: ignore
